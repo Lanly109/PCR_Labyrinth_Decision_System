@@ -14,7 +14,7 @@ if(CMAKE_HOST_APPLE AND NOT CMAKE_TOOLCHAIN_FILE AND NOT CMAKE_OSX_SYSROOT
     endif()
 endif()
 
-project(labyrinth_single VERSION 1.0 LANGUAGES CXX)
+project(labyrinth_single VERSION 1.1 LANGUAGES CXX)
 
 set(labyrinth_icon_dir "${CMAKE_CURRENT_SOURCE_DIR}/gui/assets")
 if(WIN32)

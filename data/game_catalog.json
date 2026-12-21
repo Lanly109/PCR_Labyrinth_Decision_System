@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "source_db": {
-    "name": "202611101034.db",
-    "version": "202611101034",
-    "sha256": "d5f4432f8f0b43e1815b39544ce6fa4af3f6d796728edf433a9f7e08c7d33f5e"
+    "name": "202612111840.db",
+    "version": "202612111840",
+    "sha256": "5d43d6d517123c9c0e737846c52b033519223ef350af0d6757cb02860ae7e9be"
   },
   "tables": {
     "unit_data": [
@@ -1038,7 +1038,7 @@
         "unit_name": "卯月（偶像大师）",
         "guild_id": 18,
         "atk_type": 1,
-        "search_area_width": 370,
+        "search_area_width": 453,
         "rarity": 3,
         "original_unit_id": 0
       },
@@ -3001,6 +3001,24 @@
         "guild_id": 0,
         "atk_type": 1,
         "search_area_width": 198,
+        "rarity": 3,
+        "original_unit_id": 0
+      },
+      {
+        "unit_id": 136301,
+        "unit_name": "美空（圣诞节）",
+        "guild_id": 0,
+        "atk_type": 2,
+        "search_area_width": 655,
+        "rarity": 3,
+        "original_unit_id": 0
+      },
+      {
+        "unit_id": 136401,
+        "unit_name": "优衣（圣诞节）",
+        "guild_id": 0,
+        "atk_type": 2,
+        "search_area_width": 382,
         "rarity": 3,
         "original_unit_id": 0
       },
@@ -15532,6 +15550,10 @@
       },
       {
         "ticket_id": 13000002,
+        "unit_id": 136401
+      },
+      {
+        "ticket_id": 13000002,
         "unit_id": 180101
       },
       {
@@ -16299,6 +16321,8 @@
         135901,
         136001,
         136201,
+        136301,
+        136401,
         137101,
         137401,
         180101,
@@ -16518,6 +16542,7 @@
         135001,
         135201,
         136201,
+        136301,
         180901
       ]
     },
@@ -16668,6 +16693,7 @@
         131101,
         133101,
         135101,
+        136401,
         180401,
         181101
       ]

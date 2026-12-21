@@ -129,16 +129,9 @@ if(LABYRINTH_WITH_ONNX)
     install(FILES "${ort_runtime}" DESTINATION .)
     install(FILES "${ONNXRUNTIME_ROOT}/LICENSE" DESTINATION . RENAME ONNXRUNTIME-LICENSE)
     install(FILES "${ONNXRUNTIME_ROOT}/ThirdPartyNotices.txt" DESTINATION . RENAME ONNXRUNTIME-THIRD-PARTY-NOTICES OPTIONAL)
-    set(labyrinth_model_names context.onnx decoder.onnx critic.onnx metadata.json manifest.json export_verification.json)
-    set(labyrinth_model_files ${labyrinth_model_names})
+    set(labyrinth_model_files transformer.onnx critic.onnx metadata.json manifest.json export_verification.json)
     list(TRANSFORM labyrinth_model_files PREPEND "${LABYRINTH_MODELS_DIR}/")
     install(FILES ${labyrinth_model_files} DESTINATION models)
-    set(labyrinth_model2_dir "${CMAKE_CURRENT_SOURCE_DIR}/model2")
-    if(EXISTS "${labyrinth_model2_dir}/manifest.json")
-        set(labyrinth_model2_files ${labyrinth_model_names})
-        list(TRANSFORM labyrinth_model2_files PREPEND "${labyrinth_model2_dir}/")
-        install(FILES ${labyrinth_model2_files} DESTINATION model2)
-    endif()
 endif()
 
 if(LABYRINTH_WITH_GUI)
@@ -237,12 +230,6 @@ if(LABYRINTH_WITH_ONNX)
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             ${labyrinth_model_files}
             "${labyrinth_runtime_dir}/models")
-    if(labyrinth_model2_files)
-        list(APPEND labyrinth_runtime_commands
-            COMMAND "${CMAKE_COMMAND}" -E make_directory "${labyrinth_runtime_dir}/model2"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                ${labyrinth_model2_files} "${labyrinth_runtime_dir}/model2")
-    endif()
 endif()
 if(LABYRINTH_WITH_GUI)
     list(APPEND labyrinth_runtime_commands
@@ -283,3 +270,19 @@ install(CODE "
     include(\"${CMAKE_CURRENT_SOURCE_DIR}/cmake/SeedConfig.cmake\")
 ")
 install(FILES data/game_catalog.json DESTINATION data)
+
+# Local tests are optional in source distributions.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/core_tests.cpp" AND NOT CMAKE_CROSSCOMPILING)
+    include(CTest)
+    if(BUILD_TESTING)
+        add_executable(labyrinth_core_tests tests/core_tests.cpp)
+        target_link_libraries(labyrinth_core_tests PRIVATE labyrinth_core)
+        add_test(NAME labyrinth_core COMMAND labyrinth_core_tests "${CMAKE_CURRENT_SOURCE_DIR}")
+        if(LABYRINTH_WITH_ONNX)
+            add_test(NAME labyrinth_onnx COMMAND labyrinth_server --self-test
+                --config "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/labyrinth.json")
+            add_executable(labyrinth_model_replay EXCLUDE_FROM_ALL tests/model_replay.cpp)
+            target_link_libraries(labyrinth_model_replay PRIVATE labyrinth_inference)
+        endif()
+    endif()
+endif()

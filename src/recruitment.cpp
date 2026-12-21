@@ -168,7 +168,7 @@ std::array<double, snapshots> compare_parties(TeamModel& model, Id quest, const 
             }
         }
     }
-    const auto scored = model.recruit_scores(quest, {variants.begin(), variants.end()}, relics, seconds);
+    const auto scored = model.recruit_scores(quest, {variants.begin(), variants.end()}, roster, relics, seconds);
     const auto rank = [multi](const auto& pool) {
         return multi ? three_party_readiness(pool) : strongest(pool);
     };
@@ -221,7 +221,7 @@ std::vector<Party> opening_samples(const Ids& roster, const std::array<Candidate
 
 std::array<double, snapshots> score_opening(TeamModel& model, Id quest, const std::vector<Party>& parties,
                                             const Ids& relics, int seconds) {
-    const auto scored = model.recruit_scores(quest, parties, relics, seconds);
+    const auto scored = model.recruit_scores(quest, parties, {}, relics, seconds);
     if (scored.size() != parties.size()) throw std::logic_error("Unexpected opening recruitment score count");
     std::array<double, snapshots> result{};
     for (size_t i = 0; i < scored.size(); ++i)

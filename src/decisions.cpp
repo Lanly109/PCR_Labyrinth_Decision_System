@@ -155,14 +155,11 @@ Json decide(const Request& req, const Config& config, const Catalog& catalog, Te
             auto quest = catalog.quests.find(req.body.at("quest_id").get<Id>());
             if (quest == catalog.quests.end() || quest->second.type < 1 || quest->second.type > 3 ||
                 !config.team_scopes.at(quest->second.type - 1)) break;
-            const auto& history = req.body.at("past_attempts");
-            const auto defeats = std::count_if(history.begin(), history.end(), [](const auto& attempt) {
-                return attempt.at("outcome") == "defeat";
-            });
+            const auto defeats = req.battle_defeats;
             const bool retrying = req.enter_id > 0 && req.block_id > 0 && defeats > 0;
             if (!retrying || defeats <= config.battle_max_retries) {
                 if (!model) throw std::logic_error("team policy enabled without a model");
-                const auto budget = static_cast<int>(std::clamp<decltype(defeats + 1)>(defeats + 1, 8, 128));
+                const auto budget = std::clamp(defeats + 1, 8, 128);
                 auto result = plan_team(req, budget, catalog, *model, config.team_ignore_npc, simulator, diagnostics,
                                         config.third_boss_party_count);
                 if (auto* plan = std::get_if<TeamPlan>(&result)) {

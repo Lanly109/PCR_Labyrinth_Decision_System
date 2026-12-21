@@ -1,6 +1,7 @@
 #pragma once
 
 #include "json.hpp"
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <map>
@@ -41,6 +42,7 @@ struct Request {
     int opening_attempt = 0;
     std::vector<OpeningBlock> opening_blocks{};
     std::unordered_set<Id> npc_units{};
+    int battle_defeats = 0;
 };
 
 inline std::filesystem::path path_from_utf8(std::string_view value) {
@@ -233,6 +235,10 @@ struct TeamPlan {
 enum class TeamPlanFailure { unsupported, no_candidates };
 using TeamPlanResult = std::variant<TeamPlan, TeamPlanFailure>;
 
+constexpr float speed_priority_threshold(int defeats) {
+    return (95 + std::clamp(defeats, 0, 5)) / 100.f;
+}
+
 class TeamModel {
 public:
     virtual ~TeamModel() = default;
@@ -240,9 +246,9 @@ public:
     virtual bool supports_quest(Id quest) const = 0;
     virtual bool supports_unit(Id unit) const = 0;
     virtual std::vector<RankedParty> ranked(Id quest, const Ids& owned, const Ids& relics,
-                                           int seconds, size_t limit) = 0;
+                                           int seconds, size_t limit, float speed_threshold) = 0;
     virtual std::vector<RankedParty> recruit_seeds(Id, const Ids&, const Ids&, int) { return {}; }
-    virtual std::vector<RankedParty> recruit_scores(Id, const std::vector<Party>&, const Ids&, int) { return {}; }
+    virtual std::vector<RankedParty> recruit_scores(Id, const std::vector<Party>&, const Ids&, const Ids&, int) { return {}; }
 };
 std::unique_ptr<TeamModel> load_model(const ModelOptions& options);
 

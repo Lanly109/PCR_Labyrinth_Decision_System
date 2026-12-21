@@ -216,6 +216,7 @@ Request parse_request(Json body) {
                 auto outcome = attempt.at("outcome").get<std::string>();
                 if (outcome != "unknown" && outcome != "defeat" && outcome != "victory")
                     throw BadRequest("invalid outcome");
+                if (outcome == "defeat") ++req.battle_defeats;
             }
             break;
         }

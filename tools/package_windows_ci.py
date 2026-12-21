@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 from pathlib import Path
 import shutil
 import zipfile
+
+if __package__:
+    from .prepare_windows_ci import MODEL_PATHS, digest, verify_models
+else:
+    from prepare_windows_ci import MODEL_PATHS, digest, verify_models
 
 
 REQUIRED = (
     "黎明界决策系统.exe", "labyrinth_server.exe", "slint_cpp.dll",
     "onnxruntime.dll", "DirectML.dll", "LICENSE", "THIRD_PARTY_NOTICES.txt",
     "ONNXRUNTIME-LICENSE", "config/labyrinth.json", "data/game_catalog.json",
-    "models/context.onnx", "models/decoder.onnx", "models/critic.onnx",
-    "models/metadata.json", "models/manifest.json", "models/export_verification.json",
+    *MODEL_PATHS,
     "README.md", "adb_reverse.cmd", "adb.exe", "AdbWinApi.dll", "AdbWinUsbApi.dll",
 )
 CRT_FILES = ("msvcp140.dll", "msvcp140_1.dll", "vcruntime140.dll", "vcruntime140_1.dll")
@@ -29,14 +32,17 @@ def package(install: Path, crt: Path, runtime: Path, config: Path, output: Path)
         raise FileNotFoundError("Incomplete Windows package: " + ", ".join(missing))
     if (install / "config/labyrinth.json").read_bytes() != config.read_bytes():
         raise ValueError("Installed default config differs from the source config")
+    verify_models(install)
+    # Zip packaging includes the entire install tree. Reject stale builds before archiving.
+    for graph in install.rglob("*.onnx"):
+        if graph.relative_to(install).as_posix() not in MODEL_PATHS:
+            raise ValueError(f"Unexpected model graph in Windows install: {graph}")
     for path in crt.glob("*.dll"):
         shutil.copy2(path, install / path.name)
     shutil.copy2(runtime / "DirectML-LICENSE", install / "DirectML-LICENSE")
     hashes = []
     for path in sorted(crt.glob("*.dll")):
-        with path.open("rb") as stream:
-            checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-            hashes.append(f"{checksum}  {path.name}\n")
+        hashes.append(f"{digest(path)}  {path.name}\n")
     (install / "MICROSOFT-RUNTIME-SOURCE.txt").write_text(
         "Microsoft Visual C++ x64 runtime from Visual Studio 2022.\n"
         f"MSVC redistributable version: {crt.parent.parent.name}\n"
@@ -59,9 +65,7 @@ def package(install: Path, crt: Path, runtime: Path, config: Path, output: Path)
         temporary.replace(archive)
     finally:
         temporary.unlink(missing_ok=True)
-    with archive.open("rb") as stream:
-        checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-    (output / "SHA256SUMS.txt").write_text(f"{checksum}  {archive.name}\n", encoding="utf-8")
+    (output / "SHA256SUMS.txt").write_text(f"{digest(archive)}  {archive.name}\n", encoding="utf-8")
     return archive
 
 

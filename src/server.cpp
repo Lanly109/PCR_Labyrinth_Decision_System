@@ -40,9 +40,9 @@ public:
     bool supports_quest(Id id) const override { return model_.inference->supports_quest(id); }
     bool supports_unit(Id id) const override { return model_.inference->supports_unit(id); }
     std::vector<RankedParty> ranked(Id quest, const Ids& owned, const Ids& relics,
-                                   int seconds, size_t limit) override {
+                                   int seconds, size_t limit, float speed_threshold) override {
         std::scoped_lock lock(model_.mutex);
-        return model_.inference->ranked(quest, owned, relics, seconds, limit);
+        return model_.inference->ranked(quest, owned, relics, seconds, limit, speed_threshold);
     }
 private:
     ServerState::Model& model_;

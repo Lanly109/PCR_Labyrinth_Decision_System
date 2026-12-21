@@ -31,7 +31,8 @@ bool form_team(TeamModel& model, Id quest, int seconds, const Ids& remaining, co
         return !defeated.count(canonical(plan.parties));
     }
     const auto limit = simulator ? std::numeric_limits<size_t>::max() : static_cast<size_t>(budget);
-    auto ranked = model.ranked(quest, remaining, relics, seconds, limit);
+    auto ranked = model.ranked(quest, remaining, relics, seconds, limit,
+                               speed_priority_threshold(request.battle_defeats));
     if (party_count == 1)
         std::erase_if(ranked, [&](const auto& candidate) { return defeated.contains(canonical({candidate.units})); });
     if (simulator && ranked.size() > 1) simulator->rank(request, catalog, ranked, diagnostics);

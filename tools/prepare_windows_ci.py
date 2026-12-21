@@ -27,24 +27,30 @@ DOWNLOADS = {
         "4e7cb7ddce8cf837a7a75dc029209b520ca0101470fcdf275c1f49736a3615b9",
     ),
 }
-MODEL_FILES = ("context.onnx", "decoder.onnx", "critic.onnx", "metadata.json", "export_verification.json")
+MODEL_FORMAT = "labyrinth_single_onnx_v2"
+MODEL_FILES = ("transformer.onnx", "critic.onnx", "metadata.json", "export_verification.json")
+MODEL_PATHS = tuple(f"models/{name}" for name in (*MODEL_FILES, "manifest.json"))
 
 
 def digest(path: Path) -> str:
+    checksum = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        while block := stream.read(1 << 20):
+            checksum.update(block)
+    return checksum.hexdigest()
 
 
 def verify_models(root: Path) -> None:
-    bundles = [root / "models"]
-    if (root / "model2").exists():
-        bundles.append(root / "model2")
-    for bundle in bundles:
-        manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
-        for filename in MODEL_FILES:
-            if digest(bundle / filename) != manifest["files"][filename]:
-                raise ValueError(f"Model checksum mismatch: {bundle.name}/{filename}")
-        print(f"Verified {bundle.name}")
+    bundle = root / "models"
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    files = manifest.get("files")
+    if (manifest.get("format") != MODEL_FORMAT or not isinstance(files, dict)
+            or files.keys() != set(MODEL_FILES)):
+        raise ValueError(f"Expected a complete {MODEL_FORMAT} model manifest")
+    for filename in MODEL_FILES:
+        if digest(bundle / filename) != files[filename]:
+            raise ValueError(f"Model checksum mismatch: models/{filename}")
+    print(f"Verified {bundle}")
 
 
 def download(destination: Path, name: str) -> Path:

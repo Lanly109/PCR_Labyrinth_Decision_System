@@ -56,7 +56,7 @@ Json simulation_context(const Request& request, const Catalog& catalog) {
         {"TalentSkillLevels", std::move(levels)}, {"TalentSkillNodeLevels", std::move(talent_nodes)},
         {"MasterSkillNodeLevels", std::move(master_nodes)}, {"RoleMastery", std::move(mastery)},
         {"ToMaxUnitAttr", true}, {"TalentFullInfo", false}, {"IsGuildBattle", true},
-        {"IsAutoMode", true}, {"IsSetMode", false}, {"IsSemanMode", false},
+        {"IsAutoMode", false}, {"IsSetMode", true}, {"IsSemanMode", false},
         {"UBExecTimeList", Json::array()}, {"SemanUBExecTimeList", Json::array()},
         {"SetToggles", {false, false, false, false, false}},
         {"Settings", {{"UseFixedRandomSeed", false}}},
